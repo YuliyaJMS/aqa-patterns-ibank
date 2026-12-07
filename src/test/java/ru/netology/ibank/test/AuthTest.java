@@ -1,13 +1,11 @@
 package ru.netology.ibank.test;
 
 import com.codeborne.selenide.Configuration;
-import com.github.javafaker.Faker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import ru.netology.ibank.data.ApiHelper;
-
-import java.util.Locale;
+import ru.netology.ibank.data.DataGenerator;
+import ru.netology.ibank.data.DataGenerator.User;
 
 import static com.codeborne.selenide.Condition.text;
 import static com.codeborne.selenide.Condition.visible;
@@ -18,9 +16,6 @@ import static com.codeborne.selenide.Selenide.open;
 
 class AuthTest {
 
-    private final Faker faker = new Faker(new Locale("ru"));
-    private final String validPassword = "password123";
-
     @BeforeEach
     void setup() {
         Configuration.baseUrl = "http://localhost:9999";
@@ -30,25 +25,22 @@ class AuthTest {
     @Test
     @DisplayName("Should login successfully with active user")
     void shouldLoginSuccessfullyWithActiveUser() {
-        String login = faker.name().username();
-        ApiHelper.registerUser(login, validPassword, "active");
+        User user = DataGenerator.registerUser("active");
 
-        $("[data-test-id=login] input").setValue(login);
-        $("[data-test-id=password] input").setValue(validPassword);
+        $("[data-test-id=login] input").setValue(user.getLogin());
+        $("[data-test-id=password] input").setValue(user.getPassword());
         $(byText("Продолжить")).click();
 
-        // Успешный вход = переход на страницу "Личный кабинет" (заголовок h2)
         $$("h2").findBy(text("Личный кабинет")).shouldBe(visible);
     }
 
     @Test
     @DisplayName("Should show error for blocked user")
     void shouldShowErrorForBlockedUser() {
-        String login = faker.name().username();
-        ApiHelper.registerUser(login, validPassword, "blocked");
+        User user = DataGenerator.registerUser("blocked");
 
-        $("[data-test-id=login] input").setValue(login);
-        $("[data-test-id=password] input").setValue(validPassword);
+        $("[data-test-id=login] input").setValue(user.getLogin());
+        $("[data-test-id=password] input").setValue(user.getPassword());
         $(byText("Продолжить")).click();
 
         $(byText("Пользователь заблокирован")).shouldBe(visible);
@@ -57,11 +49,11 @@ class AuthTest {
     @Test
     @DisplayName("Should show error for invalid password")
     void shouldShowErrorForInvalidPassword() {
-        String login = faker.name().username();
-        ApiHelper.registerUser(login, validPassword, "active");
+        User user = DataGenerator.registerUser("active");
+        String invalidPassword = DataGenerator.generateInvalidPassword();
 
-        $("[data-test-id=login] input").setValue(login);
-        $("[data-test-id=password] input").setValue("wrongPassword");
+        $("[data-test-id=login] input").setValue(user.getLogin());
+        $("[data-test-id=password] input").setValue(invalidPassword);
         $(byText("Продолжить")).click();
 
         $(byText("Неверно указан логин или пароль")).shouldBe(visible);
@@ -70,10 +62,11 @@ class AuthTest {
     @Test
     @DisplayName("Should show error for non-existent user")
     void shouldShowErrorForNonExistentUser() {
-        String login = faker.name().username();
+        String login = DataGenerator.generateLogin();
+        String password = DataGenerator.generatePassword();
 
         $("[data-test-id=login] input").setValue(login);
-        $("[data-test-id=password] input").setValue(validPassword);
+        $("[data-test-id=password] input").setValue(password);
         $(byText("Продолжить")).click();
 
         $(byText("Неверно указан логин или пароль")).shouldBe(visible);
