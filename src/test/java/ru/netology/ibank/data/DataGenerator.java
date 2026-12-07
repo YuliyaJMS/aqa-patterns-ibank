@@ -10,8 +10,6 @@ public class DataGenerator {
     private DataGenerator() {
     }
 
-    // Для логина используем англ. локаль: с ru Faker выдаёт кириллические username
-    // ("екатерина.рогов") — в логах теста это видно. ASCII-логин надёжнее.
     private static final Faker faker = new Faker(new Locale("en"));
 
     public static String generateLogin() {
@@ -26,10 +24,6 @@ public class DataGenerator {
         return faker.internet().password(8, 16, true, true, true);
     }
 
-    /**
-     * Генерирует рандомного пользователя, сохраняет его через API
-     * с указанным статусом и возвращает данные для логина в тест.
-     */
     public static User registerUser(String status) {
         String login = generateLogin();
         String password = generatePassword();
